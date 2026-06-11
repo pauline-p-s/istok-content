@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Истокъ — Контент по процедурам</title>
+<style>
+:root {
+  --blue: #6D9AB4;
+  --blue-dark: #4A7A96;
+  --blue-light: #E8F0F5;
+  --blue-pale: #F2F7FA;
+  --cream: #FAFBFC;
+  --warm: #E4E8EB;
+  --bark: #2C3E4A;
+  --stone: #7A8E9A;
+  --white: #FFFFFF;
+  --rose: #C4848A;
+  --rose-light: #F5E8EA;
+  --lavender: #8B7EB0;
+  --lavender-light: #EDE8F4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Georgia', 'Times New Roman', serif; background: var(--cream); color: var(--bark); line-height: 1.5; }
+.header { background: var(--bark); color: white; padding: 28px 32px; position: sticky; top: 0; z-index: 100; }
+.header h1 { font-size: 20px; font-weight: 400; letter-spacing: 3px; text-transform: uppercase; }
+.header span { color: var(--blue); }
+.header p { font-size: 12px; color: var(--stone); margin-top: 4px; letter-spacing: 1px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; padding: 20px 32px; background: var(--blue-light); }
+.stat-card { background: var(--white); padding: 14px 16px; border: 1px solid var(--warm); text-align: center; }
+.stat-num { font-size: 28px; font-weight: 300; color: var(--blue-dark); }
+.stat-label { font-size: 10px; color: var(--stone); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.legend { display: flex; gap: 16px; padding: 10px 32px; font-size: 11px; color: var(--stone); background: var(--blue-pale); border-bottom: 1px solid var(--warm); flex-wrap: wrap; align-items: center; }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.controls { display: flex; flex-direction: column; gap: 10px; padding: 14px 32px; background: var(--white); border-bottom: 1px solid var(--warm); position: sticky; top: 76px; z-index: 99; }
+.controls-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.search-box { flex: 1; min-width: 220px; padding: 8px 14px; border: 1px solid var(--warm); background: var(--white); font-family: inherit; font-size: 12px; color: var(--bark); }
+.search-box:focus { outline: none; border-color: var(--blue); }
+.search-box::placeholder { color: var(--stone); }
+.type-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty { text-align: center; color: var(--stone); padding: 60px 20px; font-style: italic; font-size: 14px; }
+mark { background: #FCEFA0; color: inherit; padding: 0 1px; border-radius: 2px; }
+.filter-btn { padding: 6px 14px; border: 1px solid var(--warm); background: var(--white); color: var(--bark); font-family: inherit; font-size: 11px; cursor: pointer; letter-spacing: 0.3px; transition: all 0.2s; }
+.filter-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+.filter-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+.filter-btn:focus-visible, .category-header:focus-visible, .search-box:focus-visible, .reset-btn:focus-visible { outline: 2px solid var(--blue-dark); outline-offset: 2px; }
+.result-bar { display: none; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 32px; font-size: 11px; color: var(--stone); background: var(--blue-pale); border-bottom: 1px solid var(--warm); flex-wrap: wrap; }
+.result-bar b { color: var(--blue-dark); }
+.reset-btn { padding: 5px 12px; border: 1px solid var(--rose); background: var(--white); color: var(--rose); font-family: inherit; font-size: 11px; cursor: pointer; border-radius: 2px; transition: all 0.2s; }
+.reset-btn:hover { background: var(--rose); color: var(--white); }
+.content { padding: 24px 32px 80px; max-width: 1200px; margin: 0 auto; }
+.category { margin-bottom: 24px; border: 1px solid var(--warm); background: var(--white); }
+.category-header { padding: 14px 20px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+.category-header:hover { background: var(--blue-pale); }
+.cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.category-header h2 { font-size: 14px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; flex: 1; color: var(--bark); }
+.cat-count { font-size: 11px; color: var(--stone); }
+.cat-toggle { font-size: 14px; color: var(--stone); transition: transform 0.2s; }
+.category.collapsed .cat-toggle { transform: rotate(-90deg); }
+.category.collapsed .category-body { display: none; }
+.category-body { border-top: 1px solid var(--warm); }
+.item { display: grid; grid-template-columns: 28px 1fr 70px 1fr; gap: 10px; padding: 10px 20px; border-bottom: 1px solid #f0f2f4; align-items: start; font-size: 12px; }
+.item:last-child { border-bottom: none; }
+.item:hover { background: var(--blue-pale); }
+.item-num { color: var(--stone); font-size: 11px; text-align: center; padding-top: 2px; }
+.item-desc { font-size: 12px; line-height: 1.45; }
+.item-type { text-align: center; }
+.type-badge { display: inline-block; padding: 2px 8px; font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; border-radius: 2px; }
+.type-photo { background: var(--blue-light); color: var(--blue-dark); }
+.type-video { background: var(--rose-light); color: var(--rose); }
+.type-both { background: var(--lavender-light); color: var(--lavender); }
+.item-links { display: flex; flex-direction: column; gap: 3px; }
+.item-link { display: inline-flex; align-items: center; gap: 4px; color: var(--blue-dark); text-decoration: none; font-size: 11px; overflow-wrap: anywhere; }
+.item-link:hover { color: var(--blue); text-decoration: underline; }
+.link-icon { flex-shrink: 0; width: 13px; height: 13px; }
+.item-note { font-size: 10px; color: var(--stone); font-style: italic; margin-top: 3px; }
+.new-badge { display: inline-block; background: var(--blue); color: white; font-size: 8px; padding: 1px 5px; letter-spacing: 0.5px; text-transform: uppercase; margin-left: 5px; vertical-align: middle; }
+@media (max-width: 768px) { .item { grid-template-columns: 1fr; gap: 5px; } .item-num { text-align: left; } .item-type { text-align: left; } .controls { padding: 10px 16px; } .result-bar { padding: 10px 16px; } .content { padding: 16px; } .header { padding: 20px 16px; } .stats { padding: 16px; } .legend { padding: 10px 16px; } }
+@media print { .controls, .header { position: static; } .category.collapsed .category-body { display: block !important; } .cat-toggle { display: none; } body { font-size: 10px; } .item { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1><span>Истокъ</span> — Контент по процедурам</h1>
+  <p>Все фото и видео материалы, распределённые по категориям</p>
+</div>
+<div class="stats">
+  <div class="stat-card"><div class="stat-num" id="sLinks">0</div><div class="stat-label">Всего материалов</div></div>
+  <div class="stat-card"><div class="stat-num" id="sCats">0</div><div class="stat-label">Категорий</div></div>
+  <div class="stat-card"><div class="stat-num" id="sNew">0</div><div class="stat-label">Новых</div></div>
+  <div class="stat-card"><div class="stat-num" id="sPhoto">0</div><div class="stat-label">Фото</div></div>
+  <div class="stat-card"><div class="stat-num" id="sVideo">0</div><div class="stat-label">Видео</div></div>
+</div>
+<div class="legend">
+  <span style="font-weight:600;">Легенда:</span>
+  <span class="legend-item"><span class="type-badge type-photo">фото</span></span>
+  <span class="legend-item"><span class="type-badge type-video">видео</span></span>
+  <span class="legend-item"><span class="type-badge type-both">фото+видео</span></span>
+  <span class="legend-item"><span class="new-badge">new</span> из анализа папок</span>
+</div>
+<div class="controls">
+  <div class="controls-row">
+    <input type="search" id="search" class="search-box" aria-label="Поиск по ключевым словам" placeholder="🔍 Поиск по словам: процедура, бренд, заметка…" oninput="setQ(this.value)">
+    <div class="type-filters" id="typeFilters"></div>
+  </div>
+  <div class="controls-row" id="filters"></div>
+</div>
+<div class="result-bar" id="resultBar"></div>
+<div class="content" id="content"></div>
+<script>
+const RA="https://disk.360.yandex.ru/d/OkQWVuNuM_YvEQ";
+const OX="https://disk.360.yandex.ru/d/zYTPC3Akp0s8sw";
+const AL="https://disk.360.yandex.ru/d/OyRymknQGB5NlQ/%20%D0%90%D0%BB%D0%B8%D0%BC%20%D0%9E%D1%81%D0%B5%D0%BD%D1%8C%202022";
+const NA="https://disk.360.yandex.ru/d/OyRymknQGB5NlQ/%D0%9D%D0%B0%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%20%D1%84%D0%BE%D1%82%D0%BE%D1%81%D0%B5%D1%81%D1%81%D0%B8%D1%8F%20";
+const TM="https://disk.360.yandex.ru/d/OyRymknQGB5NlQ/%D0%A2%D0%B0%D1%82%D1%8C%D1%8F%D0%BD%D0%B0%20%D0%B8%20%D0%9C%D0%B8%D1%85%D0%B0%D0%B8%D0%BB";
+const ST="https://disk.360.yandex.ru/d/OyRymknQGB5NlQ/%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B9%20%D0%B8%20%D0%A2%D0%B0%D1%82%D1%8C%D1%8F%D0%BD%D0%B0.%20%D0%9D%D0%B8%D0%BA%D0%B8%D1%82%D0%B8%D0%BD";
+const IN="https://disk.360.yandex.ru/d/OyRymknQGB5NlQ/%D0%98%D0%9D%D0%9D%D0%90";
+const FE="https://disk.yandex.ru/d/PLdPyNyzLQBceQ";
+const data=[
+{name:"Водные процедуры",color:"#6D9AB4",filter:"water",items:[
+{desc:"Минеральные / магниевые ванны",type:"video",links:[{url:RA,label:"Рилс Артем — IMG_0313 + основное",note:"магниевая ванна, качественные вертикальные видео"}]},
+{desc:"Минеральные ванны",type:"both",links:[{url:AL,label:"Алим Осень 2022",note:"в белой ванне, медсестра, подводная насадка",isNew:true}]},
+{desc:"Минеральные ванны",type:"photo",links:[{url:NA,label:"Наталья фотосессия",note:"в ванне, деревянная отделка",isNew:true}]},
+{desc:"Подводный душ-массаж (ПДМ)",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:"кадры ПДМ"}]},
+{desc:"Подводный душ-массаж (ПДМ)",type:"both",links:[{url:AL,label:"Алим Осень 2022",note:"в белой ванне, массажная насадка",isNew:true}]},
+{desc:"Душ Шарко",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:"душ Шарко, танцы"}]},
+{desc:"Душ Шарко",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"табличка ДУШ ШАРКО, струя воды",isNew:true}]},
+{desc:"Акваторнадо",type:"video",links:[{url:RA,label:"Рилс Артем (стр.13)",note:"кадры акваторнадо"},{url:"https://disk.360.yandex.ru/d/Nl_E9odp-BKv4w",label:"Коллаб с Аэрофлотом (стр.16)",note:"",isNew:true}]},
+{desc:"Спа / вода, влажность",type:"video",links:[{url:RA,label:"Рилс Артем — IMG_0240.MOV",note:"вода, влажность, волосы",isNew:true}]},
+{desc:"Ванное отделение (интерьер)",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/8-IYEBU-JUxvdg",label:"Экстерьер, интерьер (стр.4)",note:""}]},
+]},
+{name:"Грязелечение",color:"#7B8B6A",filter:"mud",items:[
+{desc:"Тамбуканская грязь",type:"video",links:[{url:RA,label:"Рилс Артем (стр.13)",note:"видео с Наташей"}]},
+{desc:"Грязелечение / обёртывание",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"чёрная субстанция кистью на спину",isNew:true}]},
+{desc:"Грязелечебница (экстерьер)",type:"photo",links:[{url:TM,label:"Татьяна и Михаил",note:"бежевое здание, колонны, ступени",isNew:true}]},
+]},
+{name:"Криотерапия",color:"#5BA4C9",filter:"cryo",items:[
+{desc:"Криотерапия",type:"video",links:[{url:RA,label:"Рилс Артем — IMG_0306.MOV + основное",note:"кадры с пациентом, камера, пар"}]},
+{desc:"Криотерапия",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"белая цилиндрическая камера, пар, тачскрин",isNew:true}]},
+]},
+{name:"Аппаратные лечебные процедуры",color:"#B89A4C",filter:"apparatus",items:[
+{desc:"Ксенонотерапия",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"синие наушники, зелёное оборудование",isNew:true}]},
+{desc:"Барокамера",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"белая капсула с прозрачной крышкой",isNew:true},{url:NA,label:"Наталья фотосессия",note:"капсула DMS",isNew:true}]},
+{desc:"Прессотерапия",type:"both",links:[{url:RA,label:"Рилс Артем (стр.13)",note:""},{url:AL,label:"Алим Осень 2022",note:"компрессионные сапоги",isNew:true}]},
+{desc:"Iyashi Dome",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"инфракрасный купол, логотип IYASHI DÔME",isNew:true}]},
+{desc:"Ингаляции / кислородная терапия",type:"both",links:[{url:AL,label:"Алим Осень 2022",note:"назальная канюля, аппарат",isNew:true},{url:OX,label:"Съёмка Оксаны / видео",note:"кислородная маска, крупный план",isNew:true},{url:NA,label:"Наталья фотосессия",note:"небулайзер у медстанции",isNew:true}]},
+{desc:"БАГОТ / Озонотерапия",type:"video",links:[{url:RA,label:"Рилс Артем (стр.13)",note:"аутогемотерапия с озоном"}]},
+{desc:"Инфузионная терапия (капельницы)",type:"both",links:[{url:AL,label:"Алим Осень 2022",note:"зелёный аппарат, красная трубка",isNew:true},{url:NA,label:"Наталья фотосессия",note:"халат ИСТОК, медсестра, IV drip",isNew:true},{url:ST,label:"Сергей и Татьяна",note:"мужчина, зелёный аппарат",isNew:true},{url:FE,label:"Фэшн (стр.28)",note:"фото с моделью",isNew:true}]},
+{desc:"MBST KernSpinSystem",type:"photo",links:[{url:NA,label:"Наталья фотосессия",note:"синяя арка MBST, читает книгу",isNew:true}]},
+{desc:"Вакуумный массаж (банки)",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"прозрачные банки на спине с трубками",isNew:true}]},
+{desc:"INDIBA",type:"video",links:[{url:RA,label:"Рилс Артем — Индиба.mov",note:"видео процедуры INDIBA",isNew:true}]},
+{desc:"Дермадроп / Biobotax",type:"video",links:[{url:RA,label:"Рилс Артем — Дермадроп Biobotax.mov",note:"",isNew:true}]},
+]},
+{name:"Массажи",color:"#C4848A",filter:"massage",items:[
+{desc:"Ручной массаж",type:"video",links:[{url:RA,label:"Рилс Артем — IMG_0239 + основное",note:"крупный план, зелёная субстанция"},{url:OX,label:"Съёмка Оксаны / видео",note:"массажистка в голубом, два ракурса",isNew:true}]},
+{desc:"Ручной массаж",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"массаж спины, свечи, косметика",isNew:true},{url:ST,label:"Сергей и Татьяна",note:"массаж ног, масло, белая кушетка",isNew:true}]},
+{desc:"Аппаратный массаж",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"белый прибор по шее",isNew:true},{url:ST,label:"Сергей и Татьяна",note:"цилиндрический инструмент по плечу",isNew:true}]},
+{desc:"Экзомассаж + мужские процедуры",type:"video",links:[{url:RA,label:"Рилс Артем — экзо+мужские.mov",note:"экзомассаж и мужские процедуры",isNew:true}]},
+]},
+{name:"Диагностика",color:"#C17A5A",filter:"diagnostics",items:[
+{desc:"УЗИ с ИИ",type:"video",links:[{url:"https://disk.yandex.ru/d/bStf9Gn5j9xqaw",label:"Рилсы март 2026 (стр.27)",note:""},{url:RA,label:"Рилс Артем — Узи.mov",note:"видео УЗИ",isNew:true}]},
+{desc:"MS PRO",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:""}]},
+{desc:"OBSERV",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:""}]},
+{desc:"Гастро- и колоноскопия",type:"video",links:[{url:"https://disk.yandex.ru/d/hxRga77WHrotgg",label:"Рилсы осень 2025 (стр.17)",note:"эндо",isNew:true}]},
+{desc:"Сомнография / мониторинг сна",type:"both",links:[{url:IN,label:"ИННА",note:"фото: датчик на запястье и пальце",isNew:true},{url:RA,label:"Рилс Артем — Sомнограф.mov",note:"видео сомнографии",isNew:true}]},
+]},
+{name:"Аппаратная косметология",color:"#8B7EB0",filter:"cosmetology",items:[
+{desc:"DermaV",type:"video",links:[{url:"https://disk.yandex.ru/d/bStf9Gn5j9xqaw",label:"Рилсы март 2026 (стр.27)",note:""}]},
+{desc:"UltraFormer",type:"both",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:""},{url:IN,label:"ИННА",note:"датчик на шее, монитор",isNew:true}]},
+{desc:"Volnewmer",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:""}]},
+{desc:"Ellisys Sense",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"Рилсы от Алёны (стр.19)",note:""}]},
+{desc:"HydraFacial",type:"video",links:[{url:"https://disk.yandex.ru/d/hxRga77WHrotgg",label:"Рилсы осень 2025 (стр.17)",note:""}]},
+{desc:"Heleo Pro LED",type:"both",links:[{url:IN,label:"ИННА",note:"фото: фиолетово-розовый свет, панели",isNew:true},{url:RA,label:"Рилс Артем — Heleo_.mov",note:"видео процедуры",isNew:true}]},
+{desc:"Лазерная процедура для лица",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"оранжевые очки, два манипулятора",isNew:true}]},
+{desc:"Icoone Laser",type:"video",links:[{url:RA,label:"Рилс Артем — IMG_1300.MP4",note:"видео процедуры Icoone",isNew:true},{url:IN,label:"ИННА",note:"фото: аппарат по ногам и плечам",isNew:true}]},
+{desc:"Эндосфера",type:"video",links:[{url:"https://disk.yandex.ru/d/hxRga77WHrotgg",label:"Рилсы осень 2025 (стр.17)",note:""},{url:RA,label:"Рилс Артем — Эндосфера.mov",note:"видео процедуры",isNew:true}]},
+{desc:"Экзотерапия (LED-кровать)",type:"photo",links:[{url:NA,label:"Наталья фотосессия",note:"зеркальная кушетка с LED-лампами",isNew:true}]},
+{desc:"Tesla Former",type:"photo",links:[{url:NA,label:"Наталья фотосессия",note:"чёрный аппарат на животе, панель",isNew:true},{url:AL,label:"Алим Осень 2022",note:"белые панели над телом",isNew:true}]},
+{desc:"Аппаратная процедура спины",type:"photo",links:[{url:IN,label:"ИННА",note:"обработка кожи спины устройством",isNew:true}]},
+]},
+{name:"СПА-уходы и косметика",color:"#5A9B8D",filter:"spa",items:[
+{desc:"Forlle'd / Hyalogy",type:"both",links:[{url:IN,label:"ИННА",note:"фото: синие флаконы, белые тюбики",isNew:true},{url:RA,label:"Рилс Артем — Уход Forlled_.mov",note:"видео ухода",isNew:true}]},
+{desc:"Biologique Recherche",type:"both",links:[{url:FE,label:"Фэшн (стр.28)",note:"фото банок"},{url:"https://disk.yandex.ru/d/TD5iGj9apF80nw",label:"Рилсы декабрь 2025 (стр.20)",note:"видео с обучения",isNew:true}]},
+{desc:"Margy's",type:"both",links:[{url:RA,label:"Рилс Артем (стр.13)",note:"видео"},{url:FE,label:"Фэшн (стр.28)",note:"фото"}]},
+{desc:"Anne Semonin",type:"photo",links:[{url:FE,label:"Фэшн (стр.28)",note:""}]},
+{desc:"Reviderm",type:"photo",links:[{url:FE,label:"Фэшн (стр.28)",note:""}]},
+{desc:"La Ric",type:"video",links:[{url:"https://disk.yandex.ru/d/hxRga77WHrotgg",label:"Рилсы осень 2025 (стр.17)",note:"говорящий рилс",isNew:true}]},
+{desc:"Уход за лицом (маска)",type:"both",links:[{url:OX,label:"Съёмка Оксаны / видео",note:"белая маска, повязка",isNew:true},{url:IN,label:"ИННА",note:"фиолетовая субстанция, шпатель",isNew:true}]},
+{desc:"СПА-уход для тела",type:"both",links:[{url:NA,label:"Наталья фотосессия",note:"масло, зелёная субстанция, крем на ноги",isNew:true},{url:RA,label:"Рилс Артем — Spa_.mov + спа.mov",note:"видео спа-процедур",isNew:true}]},
+{desc:"Патчи под глаза",type:"video",links:[{url:OX,label:"Съёмка Оксаны / рилс + видео",note:"патчи, танец в ванной, уход в номере",isNew:true}]},
+{desc:"Косметика (витрина / магазин)",type:"both",links:[{url:"https://disk.360.yandex.ru/d/mLLj3DaRlRdqMg",label:"Косметика (стр.10)",note:"⚠️ старые фото"},{url:OX,label:"Съёмка Оксаны",note:"белые флаконы на полке",isNew:true},{url:RA,label:"Рилс Артем — Магазин (доп).mov",note:"видео магазина",isNew:true}]},
+{desc:"Ампулы",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"стеклянные ампулы с янтарной жидкостью",isNew:true}]},
+{desc:"СПА-косметика (детали)",type:"photo",links:[{url:ST,label:"Сергей и Татьяна",note:"тёмная бутылка, синяя жидкость, свечи",isNew:true}]},
+]},
+{name:"Йога",color:"#7B8B6A",filter:"yoga",items:[
+{desc:"Йога",type:"both",links:[{url:NA,label:"Наталья фотосессия",note:"фото: чёрная спортивная одежда, круглый декор",isNew:true},{url:TM,label:"Татьяна и Михаил",note:"фото: tree pose, warrior, медитация",isNew:true},{url:OX,label:"Съёмка Оксаны",note:"фото: студия, арочные окна, деревянный пол",isNew:true},{url:RA,label:"Рилс Артем — IMG_0301.MOV",note:"видео йоги",isNew:true}]},
+]},
+{name:"Ресторан и терраса",color:"#6D9AB4",filter:"restaurant",items:[
+{desc:"Зал ресторана и террасы",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/MAVALvUIDoDg0w",label:"Ресторан (стр.6)",note:""}]},
+{desc:"Терраса ресторана",type:"photo",links:[{url:TM,label:"Татьяна и Михаил",note:"зелёный павильон, пара за столом, еда",isNew:true}]},
+{desc:"Ресторан (видео)",type:"video",links:[{url:OX,label:"Съёмка Оксаны / видео",note:"меню ИСТОКЪ: сет-меню, завтраки, детокс",isNew:true},{url:RA,label:"Рилс Артем — ресторан.mov",note:"видео ресторана",isNew:true}]},
+{desc:"Завтрак в номере",type:"video",links:[{url:OX,label:"Съёмка Оксаны / видео + рилс",note:"серебряный клош, фрукты, кофе, еда на кровати",isNew:true}]},
+{desc:"Вода «Ессентуки»",type:"photo",links:[{url:TM,label:"Татьяна и Михаил",note:"серебристая бутылка",isNew:true},{url:AL,label:"Алим Осень 2022",note:"голубой стаканчик",isNew:true}]},
+]},
+{name:"Экстерьер и территория",color:"#7B8B6A",filter:"exterior",items:[
+{desc:"Фасад, экстерьер",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/8-IYEBU-JUxvdg",label:"Экстерьер (стр.4)",note:""},{url:"https://disk.360.yandex.ru/d/y-V-OTkEhF-Q9A",label:"Гортензии (стр.7)",note:""}]},
+{desc:"Фасад с вывеской ИСТОКЪ",type:"video",links:[{url:OX,label:"Съёмка Оксаны / видео",note:"вывеска, арка, балконы",isNew:true}]},
+{desc:"Территория / парк",type:"both",links:[{url:TM,label:"Татьяна и Михаил",note:"фото: аллеи, кусты, скамейки",isNew:true},{url:ST,label:"Сергей и Татьяна",note:"фото: гортензии, зонтики, дорожки",isNew:true},{url:RA,label:"Рилс Артем — территория.mov",note:"видео территории",isNew:true}]},
+{desc:"Фрагменты (видео)",type:"video",links:[{url:"https://disk.yandex.ru/d/EuHtkVPc1yPyPQ",label:"Фрагменты (стр.18)",note:"вайбовые видео"}]},
+{desc:"Короткие видео",type:"video",links:[{url:"https://disk.yandex.ru/d/7G_3A6TuYi53Hg",label:"(стр.23)",note:"цветы, ресепшен"}]},
+]},
+{name:"Номера",color:"#B89A4C",filter:"rooms",items:[
+{desc:"Номера (все категории)",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/jH6qIr237Jx5lA",label:"Номера (стр.5)",note:""}]},
+{desc:"Детали номеров + гортензии",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/y-V-OTkEhF-Q9A",label:"(стр.7)",note:""}]},
+{desc:"Детали с горничной",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/5x_DhiqZdOMAxw",label:"(стр.8)",note:""}]},
+{desc:"Номер (видео)",type:"video",links:[{url:RA,label:"Рилс Артем — номер.mov",note:"видео номера",isNew:true}]},
+{desc:"Номер (лайфстайл)",type:"both",links:[{url:IN,label:"ИННА",note:"кровать, журнал, косметика",isNew:true},{url:OX,label:"Съёмка Оксаны",note:"приезд, балкон, ванная, патчи, сборы, танцы в халате",isNew:true},{url:ST,label:"Сергей и Татьяна",note:"спальня, пижамы, диван",isNew:true}]},
+{desc:"Ресепшен / лобби",type:"photo",links:[{url:AL,label:"Алим Осень 2022",note:"стойка, лаунж, коридоры",isNew:true}]},
+]},
+{name:"Имиджевые съёмки",color:"#8B7EB0",filter:"image",items:[
+{desc:"Модели (общая папка)",type:"both",links:[{url:"https://disk.360.yandex.ru/d/OyRymknQGB5NlQ",label:"Модели (стр.12)",note:"папки по именам"}]},
+{desc:"Инна (сборный ролик)",type:"video",links:[{url:RA,label:"Рилс Артем — Инна большой.mov",note:"массаж, heleo, узи, косметика, индиба, сомнограф",isNew:true}]},
+{desc:"Пара (имидж)",type:"video",links:[{url:RA,label:"Рилс Артем — пара большой.MOV",note:"имиджевое видео с парой",isNew:true},{url:RA,label:"Рилс Артем — пара отдых.mov",note:"пара отдыхает",isNew:true}]},
+{desc:"Вайбовые видео с моделью",type:"video",links:[{url:RA,label:"Рилс Артем — IMG_0355, IMG_0356",note:"вайб, осеннее видео, модель в пальто",isNew:true}]},
+{desc:"Актёры — видео",type:"video",links:[{url:"https://disk.yandex.ru/d/sO7GYNEUVklhqA",label:"(стр.24)",note:"пара, проходки, вайб бизнес"}]},
+{desc:"Актёры — фото",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/HFUMuatfHMy2-g",label:"(стр.26)",note:"имидж, спорт, халаты"}]},
+{desc:"Мужчина",type:"photo",links:[{url:"https://disk.yandex.ru/d/xXuSXTaGz2HgGw",label:"(стр.25)",note:"портреты"}]},
+{desc:"Фэшн",type:"photo",links:[{url:FE,label:"(стр.28)",note:"портреты, бассейн, пена"}]},
+{desc:"Съёмка Оксаны",type:"both",links:[{url:"https://disk.yandex.ru/d/zYTPC3Akp0s8sw",label:"(стр.29)",note:"лайфстайл, номер, ресторан, йога"},{url:"https://disk.360.yandex.ru/i/F9SALEOZh4h-JA",label:"Видео Оксаны",note:"для сторис",isNew:true}]},
+{desc:"Мерч с логотипом",type:"photo",links:[{url:TM,label:"Татьяна и Михаил",note:"спортивные костюмы с лого",isNew:true},{url:AL,label:"Алим Осень 2022",note:"халат с лого, буклет",isNew:true}]},
+]},
+{name:"Мерч и подарки",color:"#C4848A",filter:"merch",items:[
+{desc:"Мерч санатория",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/UVuI1RzI1y2hkQ",label:"(стр.11)",note:"одежда, пара"}]},
+{desc:"Магазин санатория",type:"video",links:[{url:RA,label:"Рилс Артем — Магазин (доп).mov",note:"видео магазина",isNew:true}]},
+{desc:"Подарки к НГ",type:"video",links:[{url:"https://disk.yandex.ru/i/C-j_bmNxd2rhFA",label:"Из контент-плана",note:"обзор",isNew:true}]},
+]},
+{name:"Новогоднее",color:"#C17A5A",filter:"seasonal",items:[
+{desc:"НГ атмосфера",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/33Pnve7brf5-Ug",label:"(стр.9)",note:""}]},
+{desc:"НГ анимации",type:"video",links:[{url:"https://disk.yandex.ru/d/TD5iGj9apF80nw",label:"Рилсы декабрь (стр.20)",note:"НГ1.mov, НГ3.mov",isNew:true}]},
+{desc:"НГ интерьер/экстерьер",type:"video",links:[{url:"https://disk.yandex.ru/d/sooThcd46ydhNw",label:"(стр.21)",note:"ёлка"}]},
+]},
+{name:"Рилсы и ролики",color:"#6D9AB4",filter:"reels",items:[
+{desc:"Рилсы (общая папка)",type:"video",links:[{url:"https://disk.360.yandex.ru/d/GbV2pvHzq-UwXw",label:"(стр.15)",note:""}]},
+{desc:"Рилсы осень 2025",type:"video",links:[{url:"https://disk.yandex.ru/d/hxRga77WHrotgg",label:"(стр.17)",note:"hydra, эндо"}]},
+{desc:"Рилсы от Алёны + лайф от Вари",type:"video",links:[{url:"https://disk.yandex.ru/d/YucwdBAbN3J-dg",label:"(стр.19)",note:"ультраформер, волньюмер, мс про, обсерв, пдм, шарко"}]},
+{desc:"Рилсы декабрь 2025",type:"video",links:[{url:"https://disk.yandex.ru/d/TD5iGj9apF80nw",label:"(стр.20)",note:""}]},
+{desc:"Рилсы март 2026",type:"video",links:[{url:"https://disk.yandex.ru/d/bStf9Gn5j9xqaw",label:"(стр.27)",note:"derma v, узи"}]},
+{desc:"Коллаб с Аэрофлотом",type:"video",links:[{url:"https://disk.360.yandex.ru/d/Nl_E9odp-BKv4w",label:"(стр.16)",note:""}]},
+{desc:"Рилс Артем (полная папка)",type:"video",links:[{url:RA,label:"Истокъ Рилс Артем (стр.13)",note:"25 видео: процедуры, спа, модели, территория, номер, ресторан",isNew:true}]},
+]},
+{name:"Лайф от гостей",color:"#5A9B8D",filter:"ugc",items:[
+{desc:"Лайф от гостей",type:"both",links:[{url:"https://disk.yandex.ru/d/SqkhlYuv71GwQw",label:"(стр.22)",note:"сторис гостей"}]},
+]},
+{name:"Архив и бренд",color:"#7A8E9A",filter:"archive",items:[
+{desc:"Бриф: преза, шрифты, лого",type:"both",links:[{url:"https://disk.360.yandex.ru/d/sGwBoJ0uATN8UQ",label:"(стр.2)",note:""}]},
+{desc:"Архивные материалы",type:"photo",links:[{url:"https://disk.360.yandex.ru/d/2ql-UHrbioWsGg",label:"(стр.3)",note:"старинные фото"}]},
+{desc:"Косметология (видео)",type:"video",links:[{url:"https://disk.yandex.ru/i/JVhMma5Ikuqpcg",label:"Из контент-плана",note:"видео для сторис",isNew:true}]},
+]},
+];
+
+const svg='<svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+
+function computeStats(){
+  let tL=0,tN=0,tP=0,tV=0;
+  data.forEach(cat=>cat.items.forEach(it=>{
+    if(it.type==='photo')tP++;else if(it.type==='video')tV++;else{tP++;tV++;}
+    it.links.forEach(l=>{tL++;if(l.isNew)tN++;});
+  }));
+  document.getElementById('sLinks').textContent=tL;
+  document.getElementById('sCats').textContent=data.length;
+  document.getElementById('sNew').textContent=tN;
+  document.getElementById('sPhoto').textContent=tP;
+  document.getElementById('sVideo').textContent=tV;
+}
+const state={cat:null,type:null,q:''};
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function hl(text,q){return q?(text||'').replace(new RegExp('('+esc(q)+')','gi'),'<mark>$1</mark>'):(text||'');}
+function itemMatches(it,q){
+  if(!q)return true;
+  if(it.desc.toLowerCase().includes(q))return true;
+  return it.links.some(l=>((l.label||'')+' '+(l.note||'')).toLowerCase().includes(q));
+}
+function render(){
+  const c=document.getElementById('content');c.innerHTML='';
+  const q=state.q.trim().toLowerCase();
+  let shown=0,shownCats=0;
+  data.forEach(cat=>{
+    if(state.cat&&cat.filter!==state.cat)return;
+    const catMatch=!!q&&cat.name.toLowerCase().includes(q);
+    const items=cat.items.filter(it=>(!state.type||it.type===state.type)&&(catMatch||itemMatches(it,q)));
+    if(!items.length)return;
+    shown+=items.length;shownCats++;
+    const s=document.createElement('div');s.className='category';
+    let h='';
+    items.forEach((it,i)=>{
+      const tc=it.type==='photo'?'type-photo':it.type==='video'?'type-video':'type-both';
+      const tl=it.type==='photo'?'фото':it.type==='video'?'видео':'фото+видео';
+      let lh=it.links.map(l=>{
+        return`<a class="item-link" href="${l.url}" target="_blank" rel="noopener noreferrer">${svg}${hl(l.label,q)}${l.isNew?'<span class="new-badge">new</span>':''}</a><div class="item-note">${hl(l.note,q)}</div>`;
+      }).join('');
+      h+=`<div class="item"><div class="item-num">${i+1}</div><div class="item-desc">${hl(it.desc,q)}</div><div class="item-type"><span class="type-badge ${tc}">${tl}</span></div><div class="item-links">${lh}</div></div>`;
+    });
+    s.innerHTML=`<div class="category-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleCat(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCat(this);}"><span class="cat-dot" style="background:${cat.color}"></span><h2>${cat.name}</h2><span class="cat-count">${items.length}</span><span class="cat-toggle">▼</span></div><div class="category-body">${h}</div>`;
+    c.appendChild(s);
+  });
+  const active=!!(state.cat||state.type||q);
+  const bar=document.getElementById('resultBar');
+  if(active){
+    bar.style.display='flex';
+    bar.innerHTML=`<span>Найдено позиций: <b>${shown}</b> · категорий: <b>${shownCats}</b></span><button class="reset-btn" onclick="resetAll()">✕ Сбросить фильтры</button>`;
+  }else{bar.style.display='none';}
+  if(!shown)c.innerHTML='<div class="empty">Ничего не найдено по заданным условиям.<br><button class="reset-btn" style="margin-top:14px" onclick="resetAll()">Сбросить фильтры</button></div>';
+}
+const TYPES=[['Все типы',null],['Фото','photo'],['Видео','video'],['Фото+видео','both']];
+function renderTypes(){
+  document.getElementById('typeFilters').innerHTML=TYPES.map((t,i)=>`<button class="filter-btn${i===0?' active':''}" onclick="setType(${t[1]?`'${t[1]}'`:'null'},this)">${t[0]}</button>`).join('');
+}
+function renderF(){
+  let h='<button class="filter-btn active" onclick="setCat(null,this)">Все категории</button>';
+  data.forEach(d=>{h+=`<button class="filter-btn" onclick="setCat('${d.filter}',this)">${d.name}</button>`;});
+  document.getElementById('filters').innerHTML=h;
+}
+function setCat(k,b){document.querySelectorAll('#filters .filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.cat=k;render();}
+function setType(k,b){document.querySelectorAll('#typeFilters .filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.type=k;render();}
+function setQ(v){state.q=v;render();}
+function toggleCat(el){const col=el.parentElement.classList.toggle('collapsed');el.setAttribute('aria-expanded',String(!col));}
+function resetAll(){state.cat=null;state.type=null;state.q='';document.getElementById('search').value='';renderTypes();renderF();render();}
+function syncSticky(){const h=document.querySelector('.header').offsetHeight;document.querySelector('.controls').style.top=h+'px';}
+window.addEventListener('resize',syncSticky);
+renderTypes();renderF();computeStats();syncSticky();render();
+</script>
+</body>
+</html>
